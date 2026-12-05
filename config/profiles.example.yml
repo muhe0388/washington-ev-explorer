@@ -1,0 +1,15 @@
+# Copy this profile into ~/.dbt/profiles.yml and replace all placeholders.
+# Merge it with existing profiles rather than replacing the whole file.
+ev_dbt_project:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: YOUR_ORGANIZATION-YOUR_ACCOUNT
+      user: YOUR_SNOWFLAKE_USER
+      role: YOUR_AUTHORIZED_ROLE
+      warehouse: YOUR_WAREHOUSE
+      database: DBT_DB
+      schema: ANALYTICS_EV
+      private_key_path: /absolute/path/to/your/private_key.p8
+      threads: 4

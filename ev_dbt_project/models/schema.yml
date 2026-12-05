@@ -1,0 +1,100 @@
+version: 2
+models:
+- name: stg_ev_registrations
+  description: Typed Washington-located registrations. Missing geographic fields use
+    Unknown. No records are silently deduplicated; vehicle ID tests flag duplicates.
+    Range is preserved, including zero or unknown values; model year is not registration
+    year.
+  columns:
+  - name: vehicle_id
+    description: Source DOL vehicle identifier.
+    data_tests:
+    - unique
+    - not_null
+  - name: state
+    description: Location state; scope limited to Washington.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - WA
+- name: dim_vehicle_models
+  description: One row per make, model, model-year and EV-type combination.
+  columns:
+  - name: vehicle_model_key
+    description: Stable hash of model attributes.
+    data_tests:
+    - unique
+    - not_null
+  - name: make
+    description: Vehicle brand.
+  - name: model
+    description: Vehicle model.
+  - name: model_year
+    description: Manufacturer model year, not purchase year.
+  - name: ev_type
+    description: Battery electric or plug-in hybrid.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - Battery Electric Vehicle (BEV)
+          - Plug-in Hybrid Electric Vehicle (PHEV)
+- name: dim_locations
+  description: One row per state, county, city and postal-code combination.
+  columns:
+  - name: location_key
+    description: Stable hash of location attributes.
+    data_tests:
+    - unique
+    - not_null
+  - name: state
+    description: State abbreviation.
+  - name: county
+    description: County name.
+  - name: city
+    description: City name.
+  - name: postal_code
+    description: Postal code stored as text.
+- name: fct_ev_registrations
+  description: Current-snapshot registration fact table. Counts describe registered
+    vehicles, not sales or adoption rates among all vehicles.
+  columns:
+  - name: vehicle_id
+    description: 'Primary key: source DOL vehicle identifier.'
+    data_tests:
+    - unique
+    - not_null
+  - name: vehicle_model_key
+    description: Foreign key to model dimension.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_vehicle_models')
+          field: vehicle_model_key
+  - name: location_key
+    description: Foreign key to location dimension.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_locations')
+          field: location_key
+  - name: electric_range_miles
+    description: Source range; zero may denote unknown and is not assumed to mean
+      zero actual range.
+  - name: cafv_eligibility
+    description: Source eligibility classification.
+  - name: extract_run_id
+    description: API snapshot lineage.
+  - name: extracted_at
+    description: UTC extraction timestamp.
+  - name: vehicle_count
+    description: Additive count, one per vehicle.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - 1
+          quote: false

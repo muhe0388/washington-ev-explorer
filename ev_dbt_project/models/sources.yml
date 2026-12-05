@@ -1,0 +1,8 @@
+version: 2
+sources:
+  - name: ev_raw
+    database: DBT_DB
+    schema: RAW_EV
+    tables:
+      - name: raw_ev_registrations
+        description: Unmodified official API records stored as JSON with extraction metadata.
