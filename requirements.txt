@@ -4,4 +4,5 @@ PyYAML>=6,<7
 streamlit>=1.50,<2
 plotly>=6,<7
 pandas>=2.2,<3
-dbt-snowflake>=1.9,<2
+dbt-snowflake==1.12.5
+dbt-core==1.12.6
