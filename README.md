@@ -130,7 +130,7 @@ To retrieve and validate a local snapshot without loading:
 python scripts/extract_load_ev.py --extract-only
 ```
 
-The default raw destination is `DBT_DB.RAW_EV.RAW_EV_REGISTRATIONS`. If you change it through script flags, update the dbt source definition as well.
+The default raw destination is `DBT_DB.RAW_EV.RAW_EV_REGISTRATIONS`. For another destination, set `EV_DATABASE` and `EV_RAW_SCHEMA` consistently for extraction and dbt. The SQL inspection files show the default paths.
 
 ### 4. Build and test
 
@@ -151,6 +151,19 @@ python -m streamlit run app.py --server.port 8503
 ```
 
 Open `http://localhost:8503`. Keep the terminal running. To refresh the pipeline later, repeat extraction/loading and `dbt build`; the app cache expires after ten minutes, or its cache can be cleared from Streamlit's menu.
+
+### Optional: run in isolated schemas
+
+For a separate test run, copy the profile into a private folder outside the repository and set its output schema to `ANALYTICS_EV_TEST`. Then export these variables before running the same extraction, dbt, and application commands:
+
+```bash
+export DBT_PROFILES_DIR="/absolute/path/to/private/test-profile-folder"
+export EV_DATABASE="DBT_DB"
+export EV_RAW_SCHEMA="RAW_EV_TEST"
+export EV_ANALYTICS_SCHEMA="ANALYTICS_EV_TEST"
+```
+
+`DBT_PROFILES_DIR` is used by all three tools. `EV_RAW_SCHEMA` controls the ingestion target and dbt raw source; the profile output schema controls dbt's destination; `EV_ANALYTICS_SCHEMA` tells the app where those marts are. Keep the latter two aligned. Without these overrides, the default schemas remain `RAW_EV` and `ANALYTICS_EV`.
 
 ## Repository layout
 

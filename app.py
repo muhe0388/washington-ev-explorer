@@ -2,6 +2,7 @@
 import html
 import json
 import os
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -61,14 +62,18 @@ def fetch_data():
         settings['private_key_file'] = str(Path(p['private_key_path']).expanduser())
         if p.get('private_key_passphrase'):
             settings['private_key_file_pwd'] = p['private_key_passphrase']
-    query = '''
+    database = os.environ.get('EV_DATABASE', 'DBT_DB')
+    schema = os.environ.get('EV_ANALYTICS_SCHEMA', 'ANALYTICS_EV')
+    if not all(re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', x) for x in [database, schema]):
+        raise ValueError('Invalid database or schema identifier')
+    query = f'''
         SELECT m.MAKE, m.MODEL, m.MODEL_YEAR, m.EV_TYPE, l.COUNTY,
                SUM(f.VEHICLE_COUNT) AS VEHICLES,
                MIN(f.EXTRACTED_AT) AS SNAPSHOT_AT
-        FROM DBT_DB.ANALYTICS_EV.FCT_EV_REGISTRATIONS f
-        JOIN DBT_DB.ANALYTICS_EV.DIM_VEHICLE_MODELS m
+        FROM {database}.{schema}.FCT_EV_REGISTRATIONS f
+        JOIN {database}.{schema}.DIM_VEHICLE_MODELS m
           ON f.VEHICLE_MODEL_KEY = m.VEHICLE_MODEL_KEY
-        JOIN DBT_DB.ANALYTICS_EV.DIM_LOCATIONS l ON f.LOCATION_KEY = l.LOCATION_KEY
+        JOIN {database}.{schema}.DIM_LOCATIONS l ON f.LOCATION_KEY = l.LOCATION_KEY
         GROUP BY m.MAKE, m.MODEL, m.MODEL_YEAR, m.EV_TYPE, l.COUNTY
     '''
     with snowflake.connector.connect(**settings) as conn:

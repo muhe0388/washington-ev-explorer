@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import uuid
@@ -130,9 +131,9 @@ def load(path, manifest, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", default="ev_dbt_project")
-    parser.add_argument("--profiles-file", type=Path, default=Path.home() / ".dbt/profiles.yml")
-    parser.add_argument("--database", default="DBT_DB")
-    parser.add_argument("--schema", default="RAW_EV")
+    parser.add_argument("--profiles-file", type=Path, default=Path(os.environ.get("DBT_PROFILES_DIR", str(Path.home() / ".dbt"))) / "profiles.yml")
+    parser.add_argument("--database", default=os.environ.get("EV_DATABASE", "DBT_DB"))
+    parser.add_argument("--schema", default=os.environ.get("EV_RAW_SCHEMA", "RAW_EV"))
     parser.add_argument("--extract-only", action="store_true")
     args = parser.parse_args()
     path, manifest = extract()
