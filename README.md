@@ -193,6 +193,10 @@ ev_dbt_project/
 - The app's date is the API extraction date, not a claim that every source record was updated that day.
 - This is a local application. Public hosting and scheduled refreshes are not configured.
 
+## Reproduction check
+
+A separate GitHub clone and fresh Python environment successfully ran the full API → Snowflake → dbt → Streamlit workflow in isolated schemas on December 5, 2026. See [the reproduction report](docs/reproducibility.md) for the setup, checks, and limits.
+
 ## Submission
 
 The GitHub repository contains the source code and documentation. Submit its link and a separate 2–3 minute demonstration video through Canvas. Give the instructor `adashofdata` and TA `Hibb-bb` access if the repository is private.
